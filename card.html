@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make your share card — Audio Twin</title>
+  <meta name="description" content="Make a 1080 × 1920 Audio Twin share card for your story. Runs in your browser.">
+  <meta name="theme-color" content="#C6FF00">
+  <link rel="canonical" href="https://TODO_DOMAIN/card.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Audio Twin">
+  <meta property="og:title" content="Make your share card — Audio Twin">
+  <meta property="og:description" content="My audio twin is in… Make the image and post it to your story.">
+  <meta property="og:url" content="https://TODO_DOMAIN/card.html">
+  <meta property="og:image" content="https://TODO_DOMAIN/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Make your share card — Audio Twin">
+  <meta name="twitter:description" content="My audio twin is in… Make the image and post it to your story.">
+  <meta name="twitter:image" content="https://TODO_DOMAIN/assets/og-image.png">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/card.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">SKIP TO THE CARD</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/favicon.svg" alt="" width="34" height="34">
+        <span>AUDIO TWIN</span>
+      </a>
+      <a class="header-link" href="https://www.instagram.com/findmytwinspotify/" target="_blank" rel="noopener">INSTAGRAM ↗</a>
+    </div>
+  </header>
+
+  <main id="main" class="page wrap">
+    <a class="back-link" href="index.html#join">← BACK TO THE FORM</a>
+    <h1>MAKE YOUR<br>SHARE CARD</h1>
+    <p class="page-intro">One image. 1080 × 1920. Post it to your story and let your twin find you.</p>
+
+    <div class="card-layout">
+      <div class="share-preview">
+        <canvas id="share-canvas" class="share-canvas" width="1080" height="1920" role="img" aria-label="Preview of your Audio Twin share card">
+          Your browser does not support canvas. You can still post the five facts from the form.
+        </canvas>
+      </div>
+
+      <div class="card-controls">
+        <div class="field">
+          <label for="card-location">YOUR LOCATION</label>
+          <input id="card-location" name="location" type="text" autocomplete="address-level2" autocapitalize="words" placeholder="Buenos Aires, Argentina">
+          <p class="hint">CHANGE IT AND THE CARD UPDATES.</p>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="share-btn" type="button">SHARE</button>
+        <button class="btn btn-secondary btn-block" id="download-btn" type="button">DOWNLOAD PNG</button>
+
+        <p class="share-status" id="share-status" role="status" aria-live="polite" hidden></p>
+
+        <p class="card-note">SHARING USES YOUR PHONE'S SHARE SHEET. IF IT IS NOT AVAILABLE, THE PNG DOWNLOADS INSTEAD.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>AUDIO TWIN</strong><br>An independent fan project. Not affiliated with Spotify.</p>
+      <nav aria-label="Footer">
+        <a href="privacy.html">PRIVACY</a>
+        <a href="https://www.instagram.com/findmytwinspotify/" target="_blank" rel="noopener">INSTAGRAM ↗</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Development-only files. Never commit the owner's screenshots.
+samples/
+node_modules/
+.DS_Store

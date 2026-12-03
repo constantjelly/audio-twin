@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio Twin — Find your twin</title>
+  <meta name="description" content="Upload your Audio Twin card. We read it on your phone, then match you with your twin. No app. No sign-up.">
+  <meta name="theme-color" content="#C6FF00">
+  <link rel="canonical" href="https://TODO_DOMAIN/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Audio Twin">
+  <meta property="og:title" content="Audio Twin — Find your twin">
+  <meta property="og:description" content="Upload your Audio Twin card. Find your twin. The screenshot stays on your phone.">
+  <meta property="og:url" content="https://TODO_DOMAIN/">
+  <meta property="og:image" content="https://TODO_DOMAIN/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Audio Twin — find your twin. Upload your card.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Audio Twin — Find your twin">
+  <meta name="twitter:description" content="Upload your Audio Twin card. Find your twin. The screenshot stays on your phone.">
+  <meta name="twitter:image" content="https://TODO_DOMAIN/assets/og-image.png">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/scan.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#join">SKIP TO THE FORM</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/favicon.svg" alt="" width="34" height="34">
+        <span>AUDIO TWIN</span>
+      </a>
+      <a class="header-link" href="https://www.instagram.com/findmytwinspotify/" target="_blank" rel="noopener">INSTAGRAM ↗</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <p class="eyebrow">YOUR SOUNDTRACK HAS A MATCH.</p>
+      <h1 id="hero-title"><span>FIND YOUR</span><span>AUDIO <em>TWIN</em></span></h1>
+      <p class="hero-line">Upload your Audio Twin card. Find your twin.</p>
+      <a class="btn btn-primary btn-block" href="#join">FIND MY TWIN</a>
+      <p class="hero-note">NO APP. NO SIGN-UP.</p>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>BUENOS AIRES</span><span>LAGOS</span><span>SEOUL</span><span>ATHENS</span><span>LIMA</span><span>BERLIN</span><span>MUMBAI</span><span>CAIRO</span><span>LISBON</span><span>NAIROBI</span><span>TOKYO</span><span>MEXICO CITY</span>
+        </div>
+        <div class="marquee-group">
+          <span>BUENOS AIRES</span><span>LAGOS</span><span>SEOUL</span><span>ATHENS</span><span>LIMA</span><span>BERLIN</span><span>MUMBAI</span><span>CAIRO</span><span>LISBON</span><span>NAIROBI</span><span>TOKYO</span><span>MEXICO CITY</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="steps wrap" aria-label="How it works">
+      <article class="step">
+        <span class="step-number" aria-hidden="true">1</span>
+        <h2>UPLOAD YOUR CARD</h2>
+        <p>Screenshot it. Tap scan. We read it on your phone.</p>
+      </article>
+      <article class="step">
+        <span class="step-number" aria-hidden="true">2</span>
+        <h2>WE FIND YOUR TWIN</h2>
+        <p>Your five facts go into the pile. We look for the closest match.</p>
+      </article>
+      <article class="step">
+        <span class="step-number" aria-hidden="true">3</span>
+        <h2>MEET ON INSTAGRAM</h2>
+        <p>Both people say yes. Then we connect you.</p>
+      </article>
+    </section>
+
+    <section class="join wrap" id="join" aria-labelledby="join-title">
+      <div class="section-head">
+        <p class="kicker">STEP 2 — YOUR CARD</p>
+        <h2 id="join-title">SCAN IT OR TYPE IT</h2>
+        <p>Five facts. That's all we need. The screenshot never leaves your phone.</p>
+      </div>
+
+      <div class="scan-box">
+        <p class="scan-label">THE CARD</p>
+        <p>Take a screenshot of your Audio Twin card. Scan it below. Or type the five things yourself.</p>
+        <input class="visually-hidden" type="file" id="card-file" accept="image/*">
+        <label class="btn btn-primary btn-block" for="card-file">SCAN MY CARD</label>
+        <p class="privacy-inline">READ ON YOUR PHONE. NOT UPLOADED. NEVER STORED.</p>
+      </div>
+
+      <div class="progress" id="scan-progress" hidden>
+        <div class="progress-head">
+          <span id="progress-status">READING YOUR CARD</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <progress class="progress-track" id="progress-track" max="100" value="0" aria-labelledby="progress-status">0%</progress>
+        <p>Reading your card on your phone. Nothing is uploaded.</p>
+      </div>
+
+      <details class="manual" id="manual">
+        <summary>OR TYPE IT YOURSELF</summary>
+
+        <p class="scan-message" id="scan-message" role="status" aria-live="polite" hidden></p>
+
+        <form id="twin-form" novalidate>
+          <p class="form-intro" id="form-intro">CHECK EVERY FIELD. OCR IS NOT PERFECT. FIX ANYTHING THAT LOOKS WRONG.</p>
+
+          <div class="fields">
+            <div class="field field-wide">
+              <label for="location">LOCATION <span class="label-note">(“CLOSE TO”)</span></label>
+              <input id="location" name="location" type="text" autocomplete="address-level2" autocapitalize="words" placeholder="Buenos Aires, Argentina" aria-describedby="form-intro">
+            </div>
+            <div class="field">
+              <label for="age">AGE</label>
+              <input id="age" name="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="21">
+            </div>
+            <div class="field">
+              <label for="star_sign">STAR SIGN</label>
+              <input id="star_sign" name="star_sign" type="text" autocapitalize="words" autocomplete="off" placeholder="Scorpio" list="zodiac-signs">
+            </div>
+            <div class="field">
+              <label for="listens">USUALLY LISTENS</label>
+              <input id="listens" name="listens" type="text" autocapitalize="words" autocomplete="off" placeholder="Late night">
+            </div>
+            <div class="field">
+              <label for="joined">JOINED SPOTIFY</label>
+              <input id="joined" name="joined" type="text" autocapitalize="words" autocomplete="off" placeholder="March 2019">
+            </div>
+          </div>
+
+          <datalist id="zodiac-signs">
+            <option value="Aries"></option>
+            <option value="Taurus"></option>
+            <option value="Gemini"></option>
+            <option value="Cancer"></option>
+            <option value="Leo"></option>
+            <option value="Virgo"></option>
+            <option value="Libra"></option>
+            <option value="Scorpio"></option>
+            <option value="Sagittarius"></option>
+            <option value="Capricorn"></option>
+            <option value="Aquarius"></option>
+            <option value="Pisces"></option>
+          </datalist>
+
+          <div class="field field-handle">
+            <label for="handle">YOUR INSTAGRAM HANDLE</label>
+            <div class="input-prefix">
+              <span aria-hidden="true">@</span>
+              <input id="handle" name="handle" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-required="true" placeholder="yourname">
+            </div>
+            <p class="hint">NO @ NEEDED. WE WON'T POST IT WITHOUT YOUR SAY-SO.</p>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="consent" name="consent" required aria-required="true">
+            <span>IT'S OK TO SHARE MY HANDLE IF WE MATCH.</span>
+          </label>
+          <p class="hint check-hint">WE ASK BOTH PEOPLE FIRST. ALWAYS.</p>
+
+          <p class="minor-note" id="minor-note" hidden>YOU'RE UNDER 18. NO EMAIL NEEDED. HANDLE SHARING IS OFF UNTIL YOU TICK THE BOX.</p>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+
+          <button class="btn btn-primary btn-block" type="submit">CONTINUE</button>
+          <p class="form-note">NEXT: SEND YOUR FIVE FACTS TO THE FORM. THEN WE MATCH.</p>
+        </form>
+      </details>
+    </section>
+
+    <section class="send wrap" id="tally-section" aria-labelledby="send-title" hidden>
+      <p class="kicker">STEP 3 — SEND IT</p>
+      <h2 id="send-title">LAST BIT</h2>
+      <p>Your facts are loaded into the form below. Check them, hit submit, done.</p>
+
+      <div class="tally-embed" id="tally-embed"></div>
+
+      <div class="fallback">
+        <p class="fallback-title">IF THE FORM IS BLANK, COPY THIS.</p>
+        <pre id="prefill-text"></pre>
+        <button class="btn btn-secondary btn-block" id="copy-btn" type="button">COPY</button>
+      </div>
+
+      <a class="btn btn-accent btn-block" id="card-link" href="card.html">MAKE MY SHARE CARD</a>
+      <p class="form-note">MAKE A 1080 × 1920 IMAGE FOR YOUR STORY.</p>
+    </section>
+
+    <section class="follow wrap" aria-labelledby="follow-title">
+      <div>
+        <p class="kicker">STAY IN THE LOOP</p>
+        <h2 id="follow-title">FOLLOW @findmytwinspotify</h2>
+      </div>
+      <a class="btn btn-secondary" href="https://www.instagram.com/findmytwinspotify/" target="_blank" rel="noopener">FOLLOW ON INSTAGRAM ↗</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>AUDIO TWIN</strong><br>An independent fan project. Not affiliated with Spotify.</p>
+      <nav aria-label="Footer">
+        <a href="privacy.html">PRIVACY</a>
+        <a href="https://www.instagram.com/findmytwinspotify/" target="_blank" rel="noopener">INSTAGRAM ↗</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
