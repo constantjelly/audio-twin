@@ -177,15 +177,33 @@
     <section class="send wrap" id="tally-section" aria-labelledby="send-title" hidden>
       <p class="kicker">STEP 3 — SEND IT</p>
       <h2 id="send-title">LAST BIT</h2>
-      <p>Your facts are loaded into the form below. Check them, hit submit, done.</p>
+      <p>You already checked your facts above. Nothing extra to check inside it. Hit submit.</p>
+
+      <div class="notice submission-transparency">
+        <strong>AFTER SUBMIT.</strong>
+        <p>Tally confirms your submission.</p>
+        <p>Handles are shared only after both people say yes.</p>
+        <p>Matching is done through our systems and will be uploaded to our database later.</p>
+        <p>Keep following <a href="https://www.instagram.com/findmytwinspotify/" target="_blank" rel="noopener">@findmytwinspotify</a> on Instagram to get all updates and exciting events later on!</p>
+      </div>
 
       <div class="tally-embed" id="tally-embed"></div>
 
       <div class="fallback">
-        <p class="fallback-title">IF THE FORM IS BLANK, COPY THIS.</p>
+        <p class="fallback-title">COPY YOUR FACTS.</p>
         <pre id="prefill-text"></pre>
         <button class="btn btn-secondary btn-block" id="copy-btn" type="button">COPY</button>
       </div>
+
+      <dialog id="submission-success" class="submission-success" aria-labelledby="success-title">
+        <p class="kicker">TALLY ACCEPTED IT</p>
+        <h2 id="success-title">SUBMITTED SUCCESSFULLY</h2>
+        <p>Tally confirms your submission.</p>
+        <p>Handles are shared only after both people say yes.</p>
+        <p>Matching is done through our systems and will be uploaded to our database later.</p>
+        <p>Keep following <a href="https://www.instagram.com/findmytwinspotify/" target="_blank" rel="noopener">@findmytwinspotify</a> on Instagram to get all updates and exciting events later on!</p>
+        <button id="success-close" class="btn btn-primary btn-block" type="button">OK</button>
+      </dialog>
 
       <a class="btn btn-accent btn-block" id="card-link" href="card.html">MAKE MY SHARE CARD</a>
       <p class="form-note">MAKE A 1080 × 1920 IMAGE FOR YOUR STORY.</p>

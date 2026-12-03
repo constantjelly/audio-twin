@@ -19,13 +19,19 @@
   var INK = '#000000';
   var ACCENT = '#C6FF00';
 
-  var locationName = readLocation();
+  var locationName = readParam('location');
   var drawFrame = 0;
+  var facts = {
+    age: readParam('age'),
+    star_sign: readParam('star_sign'),
+    listens: readParam('listens'),
+    joined: readParam('joined')
+  };
   locationInput.value = locationName;
 
-  function readLocation() {
-    var hash = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('location');
-    var query = new URLSearchParams(window.location.search).get('location');
+  function readParam(name) {
+    var hash = new URLSearchParams(window.location.hash.replace(/^#/, '')).get(name);
+    var query = new URLSearchParams(window.location.search).get(name);
     return (hash || query || '').trim();
   }
 
@@ -47,7 +53,14 @@
 
   function syncHash() {
     var url = new URL(window.location.href);
-    url.hash = locationName ? '#location=' + encodeURIComponent(locationName) : '';
+    var params = new URLSearchParams();
+    if (locationName) params.set('location', locationName);
+    if (facts.age) params.set('age', facts.age);
+    if (facts.star_sign) params.set('star_sign', facts.star_sign);
+    if (facts.listens) params.set('listens', facts.listens);
+    if (facts.joined) params.set('joined', facts.joined);
+    var hash = params.toString();
+    url.hash = hash ? '#' + hash : '';
     try {
       window.history.replaceState(null, '', url);
     } catch (error) {
@@ -74,12 +87,12 @@
 
   function layoutLocation(text) {
     var maxWidth = WIDTH - 168;
-    var size = 150;
+    var size = 132;
     var lines = [];
-    while (size >= 62) {
+    while (size >= 56) {
       context.font = '400 ' + size + 'px "Archivo Black", "Arial Black", sans-serif';
       lines = wrapText(text, maxWidth);
-      var fits = lines.length <= 4 && lines.every(function (line) {
+      var fits = lines.length <= 3 && lines.every(function (line) {
         return context.measureText(line).width <= maxWidth;
       });
       if (fits) break;
@@ -96,6 +109,32 @@
       size -= 2;
     }
     return size;
+  }
+
+  function drawFact(x, y, w, h, label, value) {
+    var text = value || '—';
+    context.fillStyle = BG;
+    context.fillRect(x, y, w, h);
+    context.strokeStyle = INK;
+    context.lineWidth = 5;
+    context.strokeRect(x, y, w, h);
+
+    context.fillStyle = ACCENT;
+    context.fillRect(x, y, w, 46);
+    context.strokeStyle = INK;
+    context.lineWidth = 5;
+    context.strokeRect(x, y, w, 46);
+
+    context.fillStyle = INK;
+    context.textBaseline = 'middle';
+    context.font = '700 22px "Space Mono", monospace';
+    context.fillText(label, x + 18, y + 24);
+
+    context.textBaseline = 'alphabetic';
+    var size = fitFont(text, w - 44, 46, '400', '"Archivo Black", "Arial Black", sans-serif');
+    context.font = '400 ' + size + 'px "Archivo Black", "Arial Black", sans-serif';
+    context.fillStyle = INK;
+    context.fillText(text, x + 22, y + h - 24);
   }
 
   function draw() {
@@ -127,20 +166,18 @@
     context.fillText('FIND YOUR TWIN', WIDTH - 72, 110);
     context.textAlign = 'left';
 
-    /* Main message, roughly centred in the upper two thirds */
+    /* Main message */
     var layout = layoutLocation(location);
     var lineHeight = layout.size * 0.94;
-    var labelSize = 38;
-    var lookSize = 64;
-    var total = labelSize + 28 + lineHeight * layout.lines.length + 34 + lookSize;
-    var start = 350 + Math.max(0, (1020 - total) / 2);
+    var labelSize = 40;
+    var lookSize = 62;
+    var firstBaseline = 322 + layout.size * 0.82;
 
     context.textBaseline = 'alphabetic';
     context.fillStyle = INK;
     context.font = '700 ' + labelSize + 'px "Space Mono", monospace';
-    context.fillText('MY AUDIO TWIN IS IN', 84, start + labelSize);
+    context.fillText('MY AUDIO TWIN IS IN', 84, 250);
 
-    var firstBaseline = start + labelSize + 28 + layout.size * 0.82;
     context.font = '400 ' + layout.size + 'px "Archivo Black", "Arial Black", sans-serif';
     layout.lines.forEach(function (line, index) {
       var baseline = firstBaseline + index * lineHeight;
@@ -154,11 +191,24 @@
     var lastBaseline = firstBaseline + Math.max(0, layout.lines.length - 1) * lineHeight;
     context.fillStyle = INK;
     context.font = '400 ' + lookSize + 'px "Archivo Black", "Arial Black", sans-serif';
-    context.fillText('LOOKING FOR MINE.', 84, lastBaseline + 108);
+    context.fillText('LOOKING FOR MINE.', 84, lastBaseline + 96);
+
+    /* Dense facts grid. Values come from the confirmed form; missing values show an em dash. */
+    var factsY = 980;
+    var gap = 24;
+    var cellW = (WIDTH - 120 - gap) / 2;
+    var cellH = 178;
+    context.fillStyle = INK;
+    context.font = '700 24px "Space Mono", monospace';
+    context.fillText('TWIN FACTS', 60, factsY - 26);
+    drawFact(60, factsY, cellW, cellH, 'AGE', facts.age);
+    drawFact(60 + cellW + gap, factsY, cellW, cellH, 'STAR SIGN', facts.star_sign);
+    drawFact(60, factsY + cellH + gap, cellW, cellH, 'USUALLY LISTENS', facts.listens);
+    drawFact(60 + cellW + gap, factsY + cellH + gap, cellW, cellH, 'JOINED SPOTIFY', facts.joined);
 
     /* Bottom black band with the site address */
-    var bandY = 1490;
-    var bandHeight = 190;
+    var bandY = 1450;
+    var bandHeight = 330;
     context.fillStyle = INK;
     context.fillRect(34, bandY, WIDTH - 68, bandHeight);
 
@@ -168,13 +218,15 @@
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.font = '700 ' + urlSize + 'px "Space Mono", monospace';
-    context.fillText(url, WIDTH / 2, bandY + 58);
-    context.font = '400 23px "Space Mono", monospace';
-    context.fillText('UPLOAD YOUR CARD. FIND YOUR TWIN.', WIDTH / 2, bandY + 128);
+    context.fillText(url, WIDTH / 2, bandY + 88);
+    context.font = '400 24px "Space Mono", monospace';
+    context.fillText('UPLOAD YOUR CARD. FIND YOUR TWIN.', WIDTH / 2, bandY + 170);
+    context.font = '700 26px "Space Mono", monospace';
+    context.fillText('ONE CARD. FIVE FACTS. ONE TWIN.', WIDTH / 2, bandY + 245);
 
     context.fillStyle = INK;
     context.font = '400 20px "Space Mono", monospace';
-    context.fillText('AN INDEPENDENT FAN PROJECT. NOT AFFILIATED WITH SPOTIFY.', WIDTH / 2, bandY + bandHeight + 58);
+    context.fillText('AN INDEPENDENT FAN PROJECT. NOT AFFILIATED WITH SPOTIFY.', WIDTH / 2, bandY + bandHeight + 42);
     context.textAlign = 'left';
     context.textBaseline = 'alphabetic';
   }

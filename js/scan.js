@@ -200,6 +200,9 @@
     var prefillText = document.getElementById('prefill-text');
     var copyButton = document.getElementById('copy-btn');
     var cardLink = document.getElementById('card-link');
+    var successDialog = document.getElementById('submission-success');
+    var successClose = document.getElementById('success-close');
+    var successShown = false;
     var busy = false;
     var scanCanvas = null;
     var lastTallyValues = null;
@@ -237,6 +240,39 @@
       scanMessage.textContent = text;
       scanMessage.hidden = !text;
       scanMessage.classList.toggle('is-alert', Boolean(alert));
+    }
+
+    function isTallyOrigin(origin) {
+      if (!origin) return true;
+      try {
+        var host = new URL(origin).hostname;
+        return host === 'tally.so' || host.endsWith('.tally.so');
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function isTallyMessage(data, name) {
+      if (!data) return false;
+      if (typeof data === 'string') return data.indexOf(name) !== -1;
+      if (typeof data === 'object') {
+        return data.event === name || data.type === name || data.name === name;
+      }
+      return false;
+    }
+
+    function showSubmitted() {
+      if (successShown || !successDialog) return;
+      successShown = true;
+      if (typeof successDialog.showModal === 'function') successDialog.showModal();
+      else successDialog.hidden = false;
+    }
+
+    function closeSubmitted() {
+      successShown = false;
+      if (!successDialog) return;
+      if (typeof successDialog.close === 'function' && successDialog.open) successDialog.close();
+      else successDialog.hidden = true;
     }
 
     function setProgress(progress, status) {
@@ -570,9 +606,16 @@
     function renderTally(values) {
       var embedUrl = tallyEmbedUrl(values);
       lastTallyValues = values;
+      successShown = false;
       if (prefillText) prefillText.textContent = prefillTextFor(values);
       if (cardLink) {
-        cardLink.href = 'card.html#location=' + encodeURIComponent(values.location || '');
+        var cardParams = new URLSearchParams();
+        cardParams.set('location', values.location || '');
+        if (values.age) cardParams.set('age', values.age);
+        if (values.star_sign) cardParams.set('star_sign', values.star_sign);
+        if (values.listens) cardParams.set('listens', values.listens);
+        if (values.joined) cardParams.set('joined', values.joined);
+        cardLink.href = 'card.html#' + cardParams.toString();
       }
       if (tallySection) tallySection.hidden = false;
 
@@ -640,6 +683,13 @@
       }
 
       renderTally(values);
+    });
+
+    if (successClose) successClose.addEventListener('click', closeSubmitted);
+
+    window.addEventListener('message', function (event) {
+      if (!isTallyOrigin(event.origin)) return;
+      if (isTallyMessage(event.data, 'Tally.FormSubmitted')) showSubmitted();
     });
 
     copyButton.addEventListener('click', function () {
