@@ -174,6 +174,62 @@
     return parsed;
   }
 
+  /*
+   * Parse Card 2 ("How you're connected"). Artists are the most important data.
+   * OCR wraps lines, so we collapse to one string first. Only the connection
+   * sentences are trusted; player-bar text and free-text stickers are ignored.
+   */
+  function parseConnectionText(raw) {
+    var text = String(raw || '')
+      .replace(/\r?\n/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    var parsed = {
+      artist_1: '',
+      artist_2: '',
+      shared_count: '',
+      shared_song: '',
+      shared_song_artist: '',
+      shared_song_plays: '',
+      shared_genre: ''
+    };
+
+    function clean(value) {
+      return String(value || '')
+        .replace(/\s+/g, ' ')
+        .replace(/^[\s,;:|.\-–—'"“”]+/, '')
+        .replace(/[\s,;:|.\-–—'"“”]+$/, '')
+        .trim();
+    }
+
+    var hop = text.match(/(?:hop|jump)\s+from\s+(.+?)\s+to\s+(.+?)\s+without missing a beat/i);
+    if (hop) {
+      parsed.artist_1 = clean(hop[1]);
+      parsed.artist_2 = clean(hop[2]);
+    }
+
+    var count = text.match(/(\d{1,3})\s+of\s+(?:your|our)\s+top artists are the same/i);
+    if (count) parsed.shared_count = count[1];
+
+    var song = text.match(/played\s+(.+?)\s+by\s+(.+?)\s+more than\s+(\d+)\s+times/i);
+    if (song) {
+      parsed.shared_song = clean(song[1]);
+      parsed.shared_song_artist = clean(song[2]);
+      parsed.shared_song_plays = song[3];
+    }
+
+    var genre = text.match(/(?:both have|share)\s+(.+?)\s+as\s*a?\s*top genre/i);
+    if (genre) parsed.shared_genre = clean(genre[1]);
+
+    return parsed;
+  }
+
+  function isConnectionCard(text) {
+    var raw = String(text || '');
+    return /without missing a beat/i.test(raw) || /top artists are the same/i.test(raw);
+  }
+
   /* ------------------------------------------------------------------ */
   /* Browser scan flow                                                   */
   /* ------------------------------------------------------------------ */
@@ -184,7 +240,9 @@
     var fileInput = document.getElementById('card-file');
     var form = document.getElementById('twin-form');
     var manual = document.getElementById('manual');
+    var typeManual = document.getElementById('type-manual');
     if (!fileInput || !form || !manual) return;
+    if (typeManual) typeManual.addEventListener('click', function () { openManual(); manual.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); });
 
     var progressBox = document.getElementById('scan-progress');
     var progressTrack = document.getElementById('progress-track');
@@ -207,7 +265,9 @@
     var scanCanvas = null;
     var lastTallyValues = null;
 
-    var FIELDS = ['location', 'age', 'star_sign', 'listens', 'joined'];
+    var TWIN_FIELDS = ['location', 'age', 'star_sign', 'listens', 'joined'];
+    var ARTIST_FIELDS = ['artist_1', 'artist_2', 'shared_count', 'shared_song', 'shared_song_artist', 'shared_song_plays', 'shared_genre'];
+    var REQUIRED_SCAN_FIELDS = TWIN_FIELDS.concat(['artist_1', 'artist_2', 'shared_count']);
 
     function reducedMotion() {
       return typeof global.matchMedia === 'function' &&
@@ -285,49 +345,52 @@
       if (status && progressStatus) progressStatus.textContent = status;
     }
 
-    function setScanning(scanning) {
+    function setScanning(scanning, status) {
       if (progressBox) progressBox.hidden = !scanning;
       fileInput.disabled = scanning;
       var label = document.querySelector('label[for="card-file"]');
       if (label) {
-        label.textContent = scanning ? 'READING…' : 'SCAN MY CARD';
+        label.textContent = scanning ? 'READING…' : 'SCAN MY CARDS';
         label.classList.toggle('is-busy', scanning);
         label.setAttribute('aria-busy', scanning ? 'true' : 'false');
       }
-      if (scanning) setProgress(0, 'WAKING UP THE READER');
+      if (scanning) setProgress(0, status || 'READING YOUR CARDS');
     }
 
     function openManual() {
       manual.open = true;
     }
 
-    function fillFields(parsed) {
+    function fillFields(ids, parsed) {
       var missing = 0;
-      FIELDS.forEach(function (id) {
+      ids.forEach(function (id) {
         var input = document.getElementById(id);
         if (!input) return;
         var value = parsed[id] || '';
-        input.value = value;
-        if (value) {
-          clearMissing(input);
-        } else {
-          markMissing(input);
-          missing += 1;
-        }
+        if (value) input.value = value;
+        if (input.value.trim()) clearMissing(input);
+        else { markMissing(input); missing += 1; }
       });
       return missing;
     }
 
-    function mergeParsed(first, second) {
-      var merged = {};
-      FIELDS.forEach(function (id) {
-        merged[id] = first[id] || second[id] || '';
+    function clearGroup(ids) {
+      ids.forEach(function (id) {
+        var input = document.getElementById(id);
+        if (!input) return;
+        input.value = '';
+        clearMissing(input);
       });
+    }
+
+    function mergeParsed(ids, first, second) {
+      var merged = {};
+      ids.forEach(function (id) { merged[id] = first[id] || second[id] || ''; });
       return merged;
     }
 
-    function countFields(parsed) {
-      return FIELDS.filter(function (id) { return Boolean(parsed[id]); }).length;
+    function countFields(ids, parsed) {
+      return ids.filter(function (id) { return Boolean(parsed[id]); }).length;
     }
 
     function loadScript(src) {
@@ -433,15 +496,19 @@
       setProgress(message.progress || 0, status);
     }
 
-    async function scan(file) {
+    async function scanFiles(files) {
       if (busy) return;
+      var list = Array.prototype.slice.call(files || []).filter(Boolean);
+      if (!list.length) return;
       busy = true;
-      setScanning(true);
+      setScanning(true, 'READING YOUR CARDS');
       showMessage('');
-      if (formError) formError.hidden = true;
+      var foundTwin = false;
+      var foundConnection = false;
+      var twinMissing = 0;
+      var artistMissing = 0;
 
       try {
-        scanCanvas = await prepareImage(await readBitmap(file));
         var Tesseract = await loadTesseract();
         var base = new URL('vendor/tesseract/', document.baseURI).href;
         var worker = await Tesseract.createWorker('eng', 1, {
@@ -449,7 +516,9 @@
           corePath: base,
           langPath: base,
           workerBlobURL: false,
-          logger: updateProgress
+          logger: function (m) {
+            if (m && typeof m.progress === 'number') updateProgress(m);
+          }
         });
 
         try {
@@ -458,43 +527,66 @@
             preserve_interword_spaces: '1'
           });
 
-          var first = await worker.recognize(scanCanvas);
-          var parsed = parseCardText(first.data.text);
+          for (var i = 0; i < list.length; i += 1) {
+            setProgress(i / list.length, 'READING CARD ' + (i + 1) + ' OF ' + list.length);
+            var scanCanvas = await prepareImage(await readBitmap(list[i]));
+            try {
+              var first = await worker.recognize(scanCanvas);
+              var raw = first.data.text || '';
+              var connection = isConnectionCard(raw);
+              var ids = connection ? ARTIST_FIELDS : TWIN_FIELDS;
+              var parsed = connection ? parseConnectionText(raw) : parseCardText(raw);
 
-          if (countFields(parsed) < 3) {
-            setProgress(0, 'TRYING AGAIN');
-            var inverted = invertCanvas(scanCanvas);
-            var second = await worker.recognize(inverted);
-            inverted.width = 0;
-            inverted.height = 0;
-            parsed = mergeParsed(parsed, parseCardText(second.data.text));
-          }
+              if (countFields(ids, parsed) < 3) {
+                setProgress(i / list.length, 'TRYING AGAIN');
+                var inverted = invertCanvas(scanCanvas);
+                var second = await worker.recognize(inverted);
+                inverted.width = 0;
+                inverted.height = 0;
+                var raw2 = second.data.text || '';
+                var connection2 = isConnectionCard(raw2) || connection;
+                if (connection2) {
+                  parsed = mergeParsed(ARTIST_FIELDS, parsed, parseConnectionText(raw2));
+                  connection = true;
+                } else {
+                  parsed = mergeParsed(TWIN_FIELDS, parsed, parseCardText(raw2));
+                }
+              }
 
-          openManual();
-          var missing = fillFields(parsed);
-          updateAgeNote();
-          if (missing === 0) {
-            showMessage('SCANNED. CHECK THE FIVE FIELDS. EDIT ANYTHING THAT LOOKS WRONG.');
-          } else if (missing === 5) {
-            showMessage('I COULD NOT READ THAT CARD. TYPE THE FIVE FIELDS BELOW.', true);
-          } else {
-            showMessage('SCANNED. FIX THE ' + missing + ' HIGHLIGHTED FIELD' + (missing === 1 ? '' : 'S') + '.', true);
+              if (connection) {
+                foundConnection = true;
+                artistMissing = fillFields(ARTIST_FIELDS, parsed);
+              } else {
+                foundTwin = true;
+                twinMissing = fillFields(TWIN_FIELDS, parsed);
+              }
+            } finally {
+              scanCanvas.width = 0;
+              scanCanvas.height = 0;
+            }
           }
-          window.setTimeout(function () {
-            manual.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-          }, 80);
         } finally {
           await worker.terminate().catch(function () {});
         }
+
+        openManual();
+        updateAgeNote();
+
+        var parts = [];
+        if (foundTwin) parts.push(twinMissing === 0 ? 'AUDIO TWIN READ.' : 'AUDIO TWIN MISSING ' + twinMissing + ' FIELD' + (twinMissing === 1 ? '' : 'S') + '.');
+        if (foundConnection) parts.push(artistMissing === 0 ? 'ARTISTS READ.' : 'ARTISTS MISSING ' + artistMissing + ' FIELD' + (artistMissing === 1 ? '' : 'S') + '.');
+        if (!foundTwin) parts.push('NO AUDIO TWIN CARD READ. TYPE THE FIVE TWIN FACTS.');
+        if (!foundConnection) parts.push('NO ARTISTS CARD READ. ARTISTS MAKE MATCHING MUCH BETTER.');
+        parts.push('CHECK AND FIX EVERYTHING.');
+        showMessage(parts.join(' '), !foundTwin || !foundConnection || twinMissing > 0 || artistMissing > 0);
+
+        window.setTimeout(function () {
+          manual.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+        }, 80);
       } catch (error) {
         openManual();
-        showMessage('THAT IMAGE WOULD NOT SCAN. TYPE THE FIVE FIELDS BELOW INSTEAD.', true);
+        showMessage('THAT IMAGE WOULD NOT SCAN. TYPE THE FIELDS BELOW INSTEAD.', true);
       } finally {
-        if (scanCanvas) {
-          scanCanvas.width = 0;
-          scanCanvas.height = 0;
-          scanCanvas = null;
-        }
         busy = false;
         setScanning(false);
         fileInput.value = '';
@@ -502,8 +594,8 @@
     }
 
     fileInput.addEventListener('change', function () {
-      var file = fileInput.files && fileInput.files[0];
-      if (file) scan(file);
+      var files = fileInput.files;
+      if (files && files.length) scanFiles(files);
     });
 
     form.addEventListener('input', function (event) {
@@ -545,6 +637,13 @@
         star_sign: valueOf('star_sign'),
         listens: valueOf('listens'),
         joined: valueOf('joined'),
+        artist_1: valueOf('artist_1'),
+        artist_2: valueOf('artist_2'),
+        shared_count: valueOf('shared_count'),
+        shared_song: valueOf('shared_song'),
+        shared_song_artist: valueOf('shared_song_artist'),
+        shared_song_plays: valueOf('shared_song_plays'),
+        shared_genre: valueOf('shared_genre'),
         handle: valueOf('handle').replace(/^@+/, '')
       };
     }
@@ -556,6 +655,13 @@
         'STAR SIGN: ' + (values.star_sign || ''),
         'USUALLY LISTENS: ' + (values.listens || ''),
         'JOINED SPOTIFY: ' + (values.joined || ''),
+        'ARTIST 1: ' + (values.artist_1 || ''),
+        'ARTIST 2: ' + (values.artist_2 || ''),
+        'SHARED TOP ARTISTS: ' + (values.shared_count || ''),
+        'SHARED SONG: ' + (values.shared_song || ''),
+        'SHARED SONG ARTIST: ' + (values.shared_song_artist || ''),
+        'SHARED SONG PLAYS: ' + (values.shared_song_plays || ''),
+        'SHARED TOP GENRE: ' + (values.shared_genre || ''),
         'INSTAGRAM: @' + (values.handle || '')
       ].join('\n');
     }
@@ -674,10 +780,22 @@
         return;
       }
 
-      var empty = FIELDS.filter(function (id) { return !values[id]; });
-      if (empty.length) {
-        empty.forEach(function (id) { markMissing(document.getElementById(id)); });
-        showMessage('SOME FIELDS ARE EMPTY. YOU CAN STILL CONTINUE — THE FORM WILL ASK.', false);
+      var missingTwin = TWIN_FIELDS.filter(function (id) { return !values[id]; });
+      if (missingTwin.length) {
+        missingTwin.forEach(function (id) { markMissing(document.getElementById(id)); });
+        if (formError) {
+          formError.textContent = 'FILL THE FIVE AUDIO TWIN FIELDS. ARTISTS ARE OPTIONAL BUT HELP A LOT.';
+          formError.hidden = false;
+        }
+        openManual();
+        var first = document.getElementById(missingTwin[0]);
+        if (first) first.focus();
+        return;
+      }
+
+      var missingArtists = ARTIST_FIELDS.filter(function (id) { return !values[id]; });
+      if (missingArtists.length) {
+        showMessage('ARTISTS ARE MISSING. YOU CAN STILL CONTINUE, BUT MATCHING IS MUCH BETTER WITH THEM.', false);
       } else {
         showMessage('NICE. NOW SEND IT.', false);
       }
@@ -726,7 +844,11 @@
     }
   }
 
-  var api = { parseCardText: parseCardText };
+  var api = {
+    parseCardText: parseCardText,
+    parseConnectionText: parseConnectionText,
+    isConnectionCard: isConnectionCard
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AudioTwinScan = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -625,16 +625,79 @@ textarea {
   appearance: none;
 }
 
-.field input::placeholder {
+.field input::placeholder,
+.field textarea::placeholder {
   color: var(--ink);
   font-style: italic;
   opacity: 1;
 }
 
-.field input:focus-visible {
+.field textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 13px;
+  border: var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
   border-color: var(--ink);
   outline: 4px solid var(--alert);
   outline-offset: 2px;
+}
+
+.field.is-missing textarea {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--alert);
+}
+
+.scan-alt {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.scan-alt:hover {
+  background: var(--accent);
+}
+
+.field-group {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: var(--line);
+}
+
+.group-title {
+  margin: 0 0 4px;
+  font-family: var(--font-head);
+  font-size: clamp(28px, 6vw, 40px);
+  line-height: 0.95;
+}
+
+.group-note {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .field.is-missing label::after {

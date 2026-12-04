@@ -81,26 +81,27 @@
 
     <section class="join wrap" id="join" aria-labelledby="join-title">
       <div class="section-head">
-        <p class="kicker">STEP 2 — YOUR CARD</p>
+        <p class="kicker">STEP 2 — YOUR CARDS</p>
         <h2 id="join-title">SCAN IT OR TYPE IT</h2>
-        <p>Five facts. That's all we need. The screenshot never leaves your phone.</p>
+        <p>Add one or two screenshots. The screenshots never leave your phone.</p>
       </div>
 
       <div class="scan-box">
-        <p class="scan-label">THE CARD</p>
-        <p>Take a screenshot of your Audio Twin card. Scan it below. Or type the five things yourself.</p>
-        <input class="visually-hidden" type="file" id="card-file" accept="image/*">
-        <label class="btn btn-primary btn-block" for="card-file">SCAN MY CARD</label>
+        <p class="scan-label">THE CARDS</p>
+        <p>Upload your Audio Twin card and your "How you're connected" card. You can add both.</p>
+        <input class="visually-hidden" type="file" id="card-file" accept="image/*" multiple>
+        <label class="btn btn-primary btn-block" for="card-file">SCAN MY CARDS</label>
+        <button class="scan-alt" type="button" id="type-manual">OR TYPE IT YOURSELF</button>
         <p class="privacy-inline">READ ON YOUR PHONE. NOT UPLOADED. NEVER STORED.</p>
       </div>
 
       <div class="progress" id="scan-progress" hidden>
         <div class="progress-head">
-          <span id="progress-status">READING YOUR CARD</span>
+          <span id="progress-status">READING YOUR CARDS</span>
           <span id="progress-pct">0%</span>
         </div>
         <progress class="progress-track" id="progress-track" max="100" value="0" aria-labelledby="progress-status">0%</progress>
-        <p>Reading your card on your phone. Nothing is uploaded.</p>
+        <p>Reading your cards on your phone. Nothing is uploaded.</p>
       </div>
 
       <details class="manual" id="manual">
@@ -111,26 +112,65 @@
         <form id="twin-form" novalidate>
           <p class="form-intro" id="form-intro">CHECK EVERY FIELD. OCR IS NOT PERFECT. FIX ANYTHING THAT LOOKS WRONG.</p>
 
-          <div class="fields">
-            <div class="field field-wide">
-              <label for="location">LOCATION <span class="label-note">(“CLOSE TO”)</span></label>
-              <input id="location" name="location" type="text" autocomplete="address-level2" autocapitalize="words" placeholder="Buenos Aires, Argentina" aria-describedby="form-intro">
+          <div class="field-group">
+            <p class="group-title">YOUR AUDIO TWIN</p>
+            <p class="group-note">These five facts describe your Audio Twin, not you.</p>
+            <div class="fields">
+              <div class="field field-wide">
+                <label for="location">LOCATION <span class="label-note">(“CLOSE TO”)</span></label>
+                <input id="location" name="location" type="text" autocomplete="address-level2" autocapitalize="words" placeholder="Buenos Aires, Argentina" aria-describedby="form-intro">
+              </div>
+              <div class="field">
+                <label for="age">AGE</label>
+                <input id="age" name="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="21">
+              </div>
+              <div class="field">
+                <label for="star_sign">STAR SIGN</label>
+                <input id="star_sign" name="star_sign" type="text" autocapitalize="words" autocomplete="off" placeholder="Scorpio" list="zodiac-signs">
+              </div>
+              <div class="field">
+                <label for="listens">USUALLY LISTENS</label>
+                <input id="listens" name="listens" type="text" autocapitalize="words" autocomplete="off" placeholder="Late night">
+              </div>
+              <div class="field">
+                <label for="joined">JOINED SPOTIFY</label>
+                <input id="joined" name="joined" type="text" autocapitalize="words" autocomplete="off" placeholder="March 2019">
+              </div>
             </div>
-            <div class="field">
-              <label for="age">AGE</label>
-              <input id="age" name="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="21">
-            </div>
-            <div class="field">
-              <label for="star_sign">STAR SIGN</label>
-              <input id="star_sign" name="star_sign" type="text" autocapitalize="words" autocomplete="off" placeholder="Scorpio" list="zodiac-signs">
-            </div>
-            <div class="field">
-              <label for="listens">USUALLY LISTENS</label>
-              <input id="listens" name="listens" type="text" autocapitalize="words" autocomplete="off" placeholder="Late night">
-            </div>
-            <div class="field">
-              <label for="joined">JOINED SPOTIFY</label>
-              <input id="joined" name="joined" type="text" autocapitalize="words" autocomplete="off" placeholder="March 2019">
+          </div>
+
+          <div class="field-group">
+            <p class="group-title">YOUR ARTISTS</p>
+            <p class="group-note">From the “How you’re connected” card. Artists are the most important matching data. If you didn't upload it, add what you can.</p>
+            <div class="fields">
+              <div class="field">
+                <label for="artist_1">ARTIST 1</label>
+                <input id="artist_1" name="artist_1" type="text" autocomplete="off" placeholder="Radiohead">
+              </div>
+              <div class="field">
+                <label for="artist_2">ARTIST 2</label>
+                <input id="artist_2" name="artist_2" type="text" autocomplete="off" placeholder="Koshun Nakao">
+              </div>
+              <div class="field">
+                <label for="shared_count">SHARED TOP ARTISTS</label>
+                <input id="shared_count" name="shared_count" type="text" inputmode="numeric" autocomplete="off" placeholder="10">
+              </div>
+              <div class="field">
+                <label for="shared_song">SHARED SONG <span class="label-note">(OPTIONAL)</span></label>
+                <input id="shared_song" name="shared_song" type="text" autocomplete="off" placeholder="Last of a Dying Breed">
+              </div>
+              <div class="field">
+                <label for="shared_song_artist">SONG ARTIST <span class="label-note">(OPTIONAL)</span></label>
+                <input id="shared_song_artist" name="shared_song_artist" type="text" autocomplete="off" placeholder="Joji">
+              </div>
+              <div class="field">
+                <label for="shared_song_plays">SONG PLAYS <span class="label-note">(OPTIONAL)</span></label>
+                <input id="shared_song_plays" name="shared_song_plays" type="text" inputmode="numeric" autocomplete="off" placeholder="3">
+              </div>
+              <div class="field field-wide">
+                <label for="shared_genre">SHARED TOP GENRE <span class="label-note">(OPTIONAL)</span></label>
+                <input id="shared_genre" name="shared_genre" type="text" autocomplete="off" placeholder="Soft pop">
+              </div>
             </div>
           </div>
 
@@ -169,7 +209,7 @@
           <p class="form-error" id="form-error" role="alert" hidden></p>
 
           <button class="btn btn-primary btn-block" type="submit">CONTINUE</button>
-          <p class="form-note">NEXT: SEND YOUR FIVE FACTS TO THE FORM. THEN WE MATCH.</p>
+          <p class="form-note">NEXT: SEND YOUR FACTS AND ARTISTS TO THE FORM. THEN WE MATCH.</p>
         </form>
       </details>
     </section>
@@ -183,7 +223,7 @@
         <strong>AFTER SUBMIT.</strong>
         <p>Tally confirms your submission.</p>
         <p>Handles are shared only after both people say yes.</p>
-        <p>Matching is done through our systems and will be uploaded to our database later.</p>
+        <p>Matching happens later, offline. We match people using the facts and artists you submit.</p>
         <p>Keep following <a href="https://www.instagram.com/findmytwinspotify/" target="_blank" rel="noopener">@findmytwinspotify</a> on Instagram to get all updates and exciting events later on!</p>
       </div>
 

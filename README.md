@@ -1,9 +1,10 @@
 # Audio Twin — static site
 
 A tiny static site for an Instagram page that connects people who share a Spotify
-"Audio Twin" card. A visitor scans their card screenshot on their own phone,
-checks the five facts, and sends them to a Tally form. Matching happens later,
-offline. The site has no backend, no database, no analytics and no build step.
+"Audio Twin" card. Visitors can upload one or two screenshots (Audio Twin and
+"How you're connected"), confirm the parsed fields on their own phone, and send
+them to a Tally form. Matching happens later, offline. The site has no backend,
+no database, no analytics and no build step.
 
 ## What is here
 
@@ -65,12 +66,12 @@ search. The site name is deliberately left as **AUDIO TWIN** so the layout is
 usable before branding arrives. Treat it as a placeholder and change it if
 needed.
 
-### Optional Tally hidden field
+### Optional Tally hidden fields
 
 The form needs these hidden fields, exactly as named:
 
 ```
-location, age, star_sign, listens, joined, handle
+location, age, star_sign, listens, joined, artist_1, artist_2, shared_count, shared_song, shared_song_artist, shared_song_plays, shared_genre, handle
 ```
 
 If you want to record the under-18 consent choice as well, add one more hidden
@@ -81,8 +82,10 @@ is what actually controls whether you may share the handle.
 
 1. The Tally form is already connected at `https://tally.so/r/yX91v4`. In
    Tally, confirm it has hidden fields named `location`, `age`, `star_sign`,
-   `listens`, `joined`, and `handle` (type `/hidden` to insert them). They are
-   case-sensitive and must exist before prefill works.
+   `listens`, `joined`, `artist_1`, `artist_2`, `shared_count`, `shared_song`,
+   `shared_song_artist`, `shared_song_plays`, `shared_genre`, and `handle`
+   (type `/hidden` to insert them). They are case-sensitive and must exist
+   before prefill works.
 2. Add the questions you want the visitor to confirm. To pre-fill a question
    from a hidden field, open the question's settings and choose the hidden field
    under **Default answer**.
@@ -97,11 +100,11 @@ is what actually controls whether you may share the handle.
    A normal share link is converted to an embed link automatically. Existing
    query parameters are kept.
 5. The site appends `hideTitle=1`, `transparentBackground=1`,
-   `dynamicHeight=1` and the six hidden-field values to the embed URL. Tally
+   `dynamicHeight=1` and the hidden-field values to the embed URL. Tally
    recommends this iframe + widget pattern for standard embeds.
-6. If the form fails to load, the page still shows the six facts in a black
-   box with a **COPY** button. That is the fallback. It always appears, not just
-   on failure, so a visitor can recover from any prefill problem.
+6. If the form fails to load, the page still shows every submitted field in a
+   black box with a **COPY** button. That is the fallback. It always appears,
+   not just on failure, so a visitor can recover from any prefill problem.
 
 Tally docs used:
 
@@ -202,7 +205,7 @@ or caching.
 ## Before you launch
 
 - [ ] Replace `TODO_DOMAIN` when the domain is live.
-- [ ] Confirm the six hidden fields exist in Tally and set default answers.
+- [ ] Confirm the hidden fields exist in Tally and set default answers.
 - [ ] Test the Tally prefill on a real phone.
 - [ ] Test both sample screenshots with `node tests/parse.test.js` and in the
       browser.
